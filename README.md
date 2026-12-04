@@ -33,8 +33,8 @@ A project defines its datasets by subclassing `DatasetManager`:
 from data_smith import DatasetManager
 
 
-class RNA(DatasetManager):
-	dataset_name = "RNA"
+class Mushroom(DatasetManager):
+	dataset_name = "Mushroom"
 
 	def load_training_data(self):
 		return self.load_file("training.csv", area="raw")
@@ -46,7 +46,7 @@ class RNA(DatasetManager):
 The project then creates its instances and exposes them however it likes, for example in its own `datasets/__init__.py`:
 
 ```python
-rna = RNA()
+mushroom = Mushroom()
 ```
 
 Creating an instance does no work. The project root is discovered, and directories are created, only when a path is needed or a file is written. A notebook can use the dataset directly:
@@ -54,9 +54,9 @@ Creating an instance does no work. The project root is discovered, and directori
 ```python
 from my_project import datasets
 
-training = datasets.rna.load_training_data()
-datasets.rna.save_file(features, "features.parquet")
-datasets.rna.save_file(scores, "scores.csv", area="results", append=True)
+training = datasets.mushroom.load_training_data()
+datasets.mushroom.save_file(features, "features.parquet")
+datasets.mushroom.save_file(scores, "scores.csv", area="results", append=True)
 ```
 
 DataSmith has no registry and needs no registration: it never learns which datasets exist.
@@ -69,7 +69,7 @@ Class attributes configure a dataset:
 
 | Attribute | Description | Default |
 |---|---|---|
-| `dataset_name` | The dataset's directory name. | The class name |
+| `dataset_name` | The dataset's directory name. | The class name. |
 | `layout` | Sub-directory names that replace the defaults, such as `{"raw": "source"}`. | `raw`, `processed`, `artifacts`, `models`, `results`, `figures` |
 | `markers` | File names that identify a project root. | `("pyproject.toml",)` |
 
@@ -80,7 +80,7 @@ The constructor takes `dataset_name`, `project_root` and `data_dir`, all optiona
 `download_dataset()`, `load_data()`, `load_training_data()` and `load_testing_data()` are defined on the base class but are not abstract. Each raises `NotImplementedError` until a dataset overrides it, so a dataset implements only what it supports and is never forced into a training/testing shape:
 
 ```text
-NotImplementedError: RNA does not implement load_data(). Override it in the dataset class if this dataset supports it.
+NotImplementedError: Mushroom does not implement load_data(). Override it in the dataset class if this dataset supports it.
 ```
 
 `supports("load_training_data")` reports whether a dataset overrides a hook. The hooks accept any arguments, so a dataset chooses its own signatures.
@@ -88,10 +88,10 @@ NotImplementedError: RNA does not implement load_data(). Override it in the data
 ### Paths
 
 ```python
-rna.project.root          # the consuming project's root
-rna.paths.root            # data/RNA
-rna.paths.raw             # data/RNA/raw
-rna.path("results", "experiment_1", "metrics.json")
+mushroom.project.root    # the consuming project's root
+mushroom.paths.root      # data/Mushroom
+mushroom.paths.raw       # data/Mushroom/raw
+mushroom.path("results", "experiment_1", "metrics.json")
 ```
 
 `paths` has `raw`, `processed`, `artifacts`, `models`, `results` and `figures`. Accessing a path never creates it, and paths that would leave the dataset directory, such as `../outside`, are rejected.
@@ -119,10 +119,10 @@ data_dir = "datasets"
 `save_file()`, `load_file()`, `file_exists()` and `load_or_build()` work on any dataset. They are named differently from the hooks so a dataset can define `load_data()` however it likes.
 
 ```python
-rna.save_file(frame, "features.parquet")                    # processed/ by default
-rna.load_file("expression.xlsx", area="raw", header=1)      # raw/ by default
-rna.file_exists("features.parquet")
-features = rna.load_or_build("features.parquet", lambda: compute(raw))
+mushroom.save_file(frame, "features.parquet")                   # processed/ by default
+mushroom.load_file("mushrooms.xlsx", area="raw", header=1)     # raw/ by default
+mushroom.file_exists("features.parquet")
+features = mushroom.load_or_build("features.parquet", lambda: compute(raw))
 ```
 
 The format comes from the file extension, or from `fmt=`:
@@ -150,7 +150,7 @@ An existing file is never overwritten unless `overwrite=True` is given. `append=
 ```python
 for model in models:
 	scores = evaluate(model)
-	rna.save_file(scores, "scores.csv", area="results", append=True)
+	mushroom.save_file(scores, "scores.csv", area="results", append=True)
 ```
 
 The columns must match the existing file exactly, otherwise nothing is written. Appending is atomic as well: the existing file is copied into the temporary file first, so an append costs time proportional to the size of the file. Writers are assumed to be single-process, and there is no locking between processes.
@@ -280,3 +280,4 @@ DataSmith is infrastructure for managing datasets, not a pipeline or experiment-
 ## License
 
 DataSmith is distributed under the [MIT License](LICENSE).
+

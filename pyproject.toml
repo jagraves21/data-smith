@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-smith"
+version = "0.1.0"
+description = "A general-purpose framework for managing datasets in machine learning and data science projects."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+	"pandas",
+	"joblib",
+]
+
+[project.optional-dependencies]
+excel = [
+	"openpyxl",
+]
+
+parquet = [
+	"pyarrow",
+]
+
+notebooks = [
+	"jupyter",
+	"matplotlib",
+]
+
+test = [
+	"pytest",
+	"openpyxl",
+	"scipy",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["data_smith*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+	"src",
+	"examples/bitmix/src",
+	"examples/mnist/src",
+]
+
